@@ -140,7 +140,7 @@ code {
   margin: 0 auto;
   height: 52px;
   padding: 0 10px 0 14px;
-  border-radius: 16px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -366,7 +366,7 @@ code {
   display: inline-flex;
   align-items: center;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 10px;
   gap: 4px;
   margin-bottom: 22px;
 }
@@ -374,7 +374,7 @@ code {
   font-size: 12.5px;
   font-weight: 560;
   padding: 4px 13px;
-  border-radius: 999px;
+  border-radius: 7px;
   color: var(--text-2);
   display: inline-flex;
   align-items: center;
@@ -417,9 +417,9 @@ code {
   gap: 10px;
 }
 .btn-primary {
-  height: 44px;
-  padding: 0 20px;
-  border-radius: 11px;
+  height: 42px;
+  padding: 0 19px;
+  border-radius: 9px;
   background: var(--crimson);
   color: #fff;
   font-size: 14px;
@@ -432,9 +432,9 @@ code {
 }
 .btn-primary:hover { background: var(--crimson-hover); transform: translateY(-1.5px); }
 .btn-secondary {
-  height: 44px;
+  height: 42px;
   padding: 0 17px;
-  border-radius: 11px;
+  border-radius: 9px;
   border: 1px solid var(--hairline-strong);
   background: var(--surface);
   font-size: 14px;
@@ -448,9 +448,9 @@ code {
 .btn-secondary:hover { background: var(--bg-band); transform: translateY(-1.5px); }
 
 .btn-afdian-soft {
-  height: 44px;
+  height: 42px;
   padding: 0 17px;
-  border-radius: 11px;
+  border-radius: 9px;
   border: 1px solid rgba(148, 108, 230, 0.34);
   background: var(--afdian-soft);
   color: var(--afdian-fg);
@@ -468,9 +468,9 @@ code {
   transform: translateY(-1.5px);
 }
 .btn-afdian-solid {
-  height: 44px;
+  height: 42px;
   padding: 0 18px;
-  border-radius: 11px;
+  border-radius: 9px;
   background: var(--afdian);
   color: #fff;
   font-size: 14px;
@@ -534,15 +534,15 @@ code {
   justify-content: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 11px;
   margin-top: 14px;
   max-width: 100%;
 }
 .keynote-tab {
   font-size: 12.5px;
   font-weight: 560;
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 6px 13px;
+  border-radius: 7.5px;
   color: var(--text-2);
   transition: background 0.24s ease, color 0.24s ease;
 }
@@ -561,8 +561,8 @@ code {
 .showcase-card-shell {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: 28px;
-  padding: 44px 40px;
+  border-radius: 18px;
+  padding: 42px 38px;
   box-shadow: var(--shadow-card);
   max-width: 100%;
   min-width: 0;
@@ -611,16 +611,16 @@ code {
 }
 .action-trigger-btn {
   margin-top: 20px;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 9px;
   border: 1px solid var(--hairline-strong);
   background: var(--bg-band);
   font-size: 13px;
   font-weight: 580;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   transition: all 0.28s var(--spring);
 }
 .action-trigger-btn:hover {
@@ -705,8 +705,8 @@ code {
 .band-container {
   background: var(--bg-band);
   border: 1px solid var(--hairline);
-  border-radius: 28px;
-  padding: 44px 24px;
+  border-radius: 18px;
+  padding: 42px 24px;
   max-width: 100%;
   min-width: 0;
 }
@@ -746,8 +746,8 @@ code {
   align-items: stretch;
 }
 .install-panel, .community-panel {
-  border-radius: 22px;
-  padding: 28px;
+  border-radius: 16px;
+  padding: 26px;
   min-width: 0;
   max-width: 100%;
 }
@@ -770,7 +770,7 @@ code {
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  border-radius: 11px;
+  border-radius: 9px;
   background: var(--bg-band);
   border: 1px solid var(--hairline);
   margin-bottom: 16px;
@@ -780,7 +780,7 @@ code {
   font-size: 12.5px;
   font-weight: 560;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 6.5px;
   color: var(--text-2);
   transition: background 0.18s ease, color 0.18s ease;
 }
@@ -809,9 +809,9 @@ code {
   gap: 18px;
 }
 .btn-telegram {
-  height: 44px;
+  height: 42px;
   padding: 0 18px;
-  border-radius: 11px;
+  border-radius: 9px;
   background: var(--telegram);
   color: #fff;
   font-size: 14px;
@@ -907,8 +907,8 @@ footer {
   .nav-links { display: none; }
   .split-pair-grid, .split-pair-grid.reverse, .install-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .split-pair-grid.reverse .pair-wrap-col { order: 2; }
-  .showcase-card-shell { padding: 26px 18px; border-radius: 22px; }
-  .band-container { padding: 28px 0; border-radius: 22px; }
+  .showcase-card-shell { padding: 26px 18px; border-radius: 16px; }
+  .band-container { padding: 28px 0; border-radius: 16px; }
   .band-container .section-head-centered { padding: 0 18px; margin-bottom: 28px; }
 
   .keynote-stage {
@@ -974,10 +974,10 @@ footer {
   .hero-actions .btn-secondary,
   .hero-actions .btn-afdian-soft { padding: 0 10px; font-size: 13px; }
   .keynote-wrap { margin-top: 26px; }
-  .keynote-nav { gap: 2px; padding: 4px; border-radius: 14px; }
-  .keynote-tab { padding: 5px 10px; font-size: 12px; }
+  .keynote-nav { gap: 3px; padding: 4px; border-radius: 10px; }
+  .keynote-tab { padding: 5px 10px; font-size: 12px; border-radius: 6.5px; }
   .showcase-section { padding: 52px 0; }
   .device-frame.sm-size, .device-frame.md-size { width: 226px; }
   .minor-grid { grid-template-columns: 1fr; gap: 16px; }
-  .install-panel, .community-panel { padding: 20px; border-radius: 18px; }
+  .install-panel, .community-panel { padding: 20px; border-radius: 14px; }
 }
