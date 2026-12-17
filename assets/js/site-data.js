@@ -36,13 +36,13 @@ window.NEIRO_SITE = {
       skeleton: "list"
     },
     "hero-player": {
-      light: "assets/screens/ios/IMG_4244.jpg",
+      light: "assets/screens/ios/player_light.jpg",
       dark: "assets/screens/ios/IMG_4244.jpg",
       alt: "Neiro 全屏播放器",
       skeleton: "player"
     },
     "hero-lyrics": {
-      light: "assets/screens/ios/IMG_4245.jpg",
+      light: "assets/screens/ios/lyrics_light.jpg",
       dark: "assets/screens/ios/IMG_4245.jpg",
       alt: "Neiro 全屏同步字幕",
       skeleton: "lyrics"
