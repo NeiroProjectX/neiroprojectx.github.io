@@ -143,8 +143,16 @@
   const keynotePhones = keynoteStage ? [...keynoteStage.querySelectorAll(".keynote-phone")] : [];
   const keynoteTabs = [...document.querySelectorAll("#keynoteNav .keynote-tab")];
   let activeKeynote = 2;
+  let lastViewportWidth = window.innerWidth;
 
-  function layoutKeynote(idx) {
+  function scrollKeynoteHorizontal(idx, smooth) {
+    if (!keynoteStage || !keynotePhones[idx]) return;
+    const card = keynotePhones[idx];
+    const left = Math.max(0, card.offsetLeft - (keynoteStage.clientWidth - card.offsetWidth) / 2);
+    keynoteStage.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+  }
+
+  function layoutKeynote(idx, shouldScrollHorizontal = false, smooth = true) {
     if (!keynotePhones.length) return;
     activeKeynote = idx;
     keynoteTabs.forEach((t, i) => t.classList.toggle("active", i === idx));
@@ -156,7 +164,9 @@
         el.style.opacity = "";
         el.style.zIndex = "";
       });
-      keynotePhones[idx].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      if (shouldScrollHorizontal) {
+        scrollKeynoteHorizontal(idx, smooth);
+      }
       return;
     }
 
@@ -175,6 +185,37 @@
         "translate3d(calc(-50% + " + x + "px), calc(-50% + " + y + "px), " + z + "px) " +
         "rotateY(" + rotY + "deg) scale(" + sc + ")";
     });
+  }
+
+  // 窄屏用户横向自由滑动 Hero 时同步更新底部胶囊高亮，不强行吸附回跳
+  if (keynoteStage) {
+    let scrollSyncQueued = false;
+    keynoteStage.addEventListener(
+      "scroll",
+      () => {
+        if (window.innerWidth > 980 || scrollSyncQueued) return;
+        scrollSyncQueued = true;
+        requestAnimationFrame(() => {
+          scrollSyncQueued = false;
+          const center = keynoteStage.scrollLeft + keynoteStage.clientWidth / 2;
+          let bestIdx = activeKeynote;
+          let bestDist = Infinity;
+          keynotePhones.forEach((el, i) => {
+            const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+            }
+          });
+          if (bestIdx !== activeKeynote) {
+            activeKeynote = bestIdx;
+            keynoteTabs.forEach((t, i) => t.classList.toggle("active", i === bestIdx));
+            keynotePhones.forEach((el, i) => el.classList.toggle("is-center", i === bestIdx));
+          }
+        });
+      },
+      { passive: true }
+    );
   }
 
   /* 5. 点击真机高亮旋转或灯箱全尺寸检视 */
@@ -215,8 +256,12 @@
     });
   });
 
-  keynoteTabs.forEach((tab, i) => tab.addEventListener("click", () => layoutKeynote(i)));
-  window.addEventListener("resize", () => layoutKeynote(activeKeynote));
+  keynoteTabs.forEach((tab, i) => tab.addEventListener("click", () => layoutKeynote(i, true, true)));
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastViewportWidth) return;
+    lastViewportWidth = window.innerWidth;
+    layoutKeynote(activeKeynote, false, false);
+  });
 
   /* 6. 长按唤起预览动态演示 */
   const longpressBtn = document.getElementById("longpressSimBtn");
@@ -298,8 +343,8 @@
     }
   });
 
-  // 初始化
+  // 初始化（桌面展示 3D 弧形，窄屏水平居中全屏播放器但不触发纵向页面跳动）
   initScreenSlots();
   syncAppearance();
-  layoutKeynote(2);
+  layoutKeynote(2, window.innerWidth <= 980, false);
 })();
