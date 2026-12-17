@@ -263,18 +263,22 @@
     layoutKeynote(activeKeynote, false, false);
   });
 
-  /* 6. 长按唤起预览动态演示 */
-  const longpressBtn = document.getElementById("longpressSimBtn");
-  const longpressPair = document.getElementById("longpressPair");
-  let lpTimer = null;
-  longpressBtn?.addEventListener("click", () => {
-    if (!longpressPair) return;
-    longpressPair.classList.toggle("longpress-active");
-    clearTimeout(lpTimer);
-    if (longpressPair.classList.contains("longpress-active")) {
-      lpTimer = setTimeout(() => longpressPair.classList.remove("longpress-active"), 2600);
-    }
-  });
+  /* 6. 长按与锁屏伪装动态演示 */
+  function bindPairDemo(btnId, pairId, activeClass) {
+    const btn = document.getElementById(btnId);
+    const pair = document.getElementById(pairId);
+    let timer = null;
+    btn?.addEventListener("click", () => {
+      if (!pair) return;
+      pair.classList.toggle(activeClass);
+      clearTimeout(timer);
+      if (pair.classList.contains(activeClass)) {
+        timer = setTimeout(() => pair.classList.remove(activeClass), 2600);
+      }
+    });
+  }
+  bindPairDemo("longpressSimBtn", "longpressPair", "longpress-active");
+  bindPairDemo("disguiseSimBtn", "disguisePair", "longpress-active");
 
   /* 7. 滚动渐显与 60fps 阻尼视差 */
   const revealObs = new IntersectionObserver(

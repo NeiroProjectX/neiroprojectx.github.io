@@ -102,11 +102,37 @@ window.NEIRO_SITE = {
       skeleton: "grid"
     },
 
-    // 设置与定制四屏
+    // 设置、账号、网络与存储四屏
     "settings-main": {
       light: "assets/screens/ios/IMG_4248.jpg",
       dark: "assets/screens/ios/IMG_4246.jpg",
       alt: "Neiro 设置与继续收听",
+      skeleton: "list"
+    },
+    "account-switch": {
+      light: "assets/screens/ios/IMG_4257.jpg",
+      dark: "assets/screens/ios/IMG_4258.jpg",
+      alt: "Neiro 多账号隔离切换",
+      skeleton: "sheet"
+    },
+    "network-proxy": {
+      light: "assets/screens/ios/proxy_light.jpg",
+      dark: "assets/screens/ios/proxy_dark.jpg",
+      alt: "Neiro 网络代理、自建 Kikoeru 与镜像测速",
+      skeleton: "list"
+    },
+    "storage-manage": {
+      light: "assets/screens/ios/IMG_4266.jpg",
+      dark: "assets/screens/ios/IMG_4265.jpg",
+      alt: "Neiro 存储管理与备份恢复",
+      skeleton: "list"
+    },
+
+    // 偏好、颜色与交互预设三屏
+    "preferences-root": {
+      light: "assets/screens/ios/preferences_light.jpg",
+      dark: "assets/screens/ios/preferences_dark.jpg",
+      alt: "Neiro 偏好设定与功能开关",
       skeleton: "list"
     },
     "preferences-theme": {
@@ -115,17 +141,25 @@ window.NEIRO_SITE = {
       alt: "Neiro 颜色模式与悬浮歌词配色",
       skeleton: "detail"
     },
-    "account-switch": {
-      light: "assets/screens/ios/IMG_4257.jpg",
-      dark: "assets/screens/ios/IMG_4258.jpg",
-      alt: "Neiro 多账号隔离切换",
-      skeleton: "sheet"
-    },
-    "storage-manage": {
-      light: "assets/screens/ios/IMG_4266.jpg",
-      dark: "assets/screens/ios/IMG_4265.jpg",
-      alt: "Neiro 存储管理与备份恢复",
+    "interaction-presets": {
+      light: "assets/screens/ios/interaction_light.jpg",
+      dark: "assets/screens/ios/interaction_dark.jpg",
+      alt: "Neiro 交互预设与展示规则",
       skeleton: "list"
+    },
+
+    // 锁屏伪装双屏
+    "disguise-settings": {
+      light: "assets/screens/ios/disguise_light.jpg",
+      dark: "assets/screens/ios/disguise_dark.jpg",
+      alt: "Neiro 锁屏伪装配置",
+      skeleton: "detail"
+    },
+    "disguise-lockscreen": {
+      light: "assets/screens/ios/disguise_lockscreen.jpg",
+      dark: "assets/screens/ios/disguise_lockscreen.jpg",
+      alt: "Neiro 锁屏伪装实机效果",
+      skeleton: "player"
     }
   }
 };

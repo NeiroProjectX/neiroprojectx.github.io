@@ -245,15 +245,15 @@
       </div>
     </section>
 
-    <!-- 层级四 · 设置、颜色模式、多账号切换与存储管理 -->
+    <!-- 层级四 · 设置、多账号切换、网络代理与存储管理（紧邻放置账号与设置） -->
     <section class="showcase-section" id="settings-layer">
       <div class="container">
         <div class="band-container reveal">
           <div class="section-head-centered">
-            <div class="section-kicker">SETTINGS &amp; STORAGE</div>
-            <h2 class="section-title mincho">设置、主题与多账号管理</h2>
+            <div class="section-kicker">SETTINGS · ACCOUNTS · NETWORK</div>
+            <h2 class="section-title mincho">设置、多账号、网络与存储管理</h2>
             <p class="section-lead">
-              外观主色与悬浮歌词随心定制，多账号本机隔离，缓存分布清晰可控。
+              紧邻设置入口无缝切换多源账号，直观管理自建服务器、代理节点与本地缓存。
             </p>
           </div>
 
@@ -264,13 +264,13 @@
             </div>
 
             <div class="phone-unit">
-              <div class="device-frame sm-size"><div class="screen-slot" data-slot="preferences-theme"><div class="dynamic-island"></div><img class="shot-img" alt="颜色模式与悬浮歌词" /></div></div>
-              <div class="phone-unit-label">颜色模式与悬浮歌词</div>
+              <div class="device-frame sm-size"><div class="screen-slot" data-slot="account-switch"><div class="dynamic-island"></div><img class="shot-img" alt="多账号隔离切换" /></div></div>
+              <div class="phone-unit-label">多账号隔离切换</div>
             </div>
 
             <div class="phone-unit">
-              <div class="device-frame sm-size"><div class="screen-slot" data-slot="account-switch"><div class="dynamic-island"></div><img class="shot-img" alt="多账号切换" /></div></div>
-              <div class="phone-unit-label">多账号隔离切换</div>
+              <div class="device-frame sm-size"><div class="screen-slot" data-slot="network-proxy"><div class="dynamic-island"></div><img class="shot-img" alt="网络代理与自建 Kikoeru" /></div></div>
+              <div class="phone-unit-label">网络代理与节点</div>
             </div>
 
             <div class="phone-unit">
@@ -279,6 +279,76 @@
             </div>
           </div>
           <div class="mobile-scroll-hint">左右滑动切换查看完整界面 →</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 层级五 · 偏好设定、颜色模式与交互预设（三屏个性定制专场） -->
+    <section class="showcase-section" id="customize-layer">
+      <div class="container">
+        <div class="section-head-centered reveal">
+          <div class="section-kicker">PREFERENCES &amp; APPEARANCE</div>
+          <h2 class="section-title mincho">偏好设定、颜色模式与交互预设</h2>
+          <p class="section-lead">
+            三语界面、12 套传统色主题与悬浮歌词配色、首页频道与排序全部随心定制。
+          </p>
+        </div>
+
+        <div class="trio-stage reveal">
+          <div class="phone-unit" data-parallax="-8">
+            <div class="device-frame md-size"><div class="screen-slot" data-slot="preferences-root"><div class="dynamic-island"></div><img class="shot-img" alt="偏好设定" /></div></div>
+            <div class="phone-unit-label">偏好设定</div>
+            <div class="phone-unit-sub">三语切换、音频偏好与播放控制</div>
+          </div>
+
+          <div class="phone-unit" data-parallax="12">
+            <div class="device-frame md-size"><div class="screen-slot" data-slot="preferences-theme"><div class="dynamic-island"></div><img class="shot-img" alt="颜色模式与悬浮歌词" /></div></div>
+            <div class="phone-unit-label">颜色模式与悬浮歌词</div>
+            <div class="phone-unit-sub">12 套主色与自定义悬浮歌词配色</div>
+          </div>
+
+          <div class="phone-unit" data-parallax="-8">
+            <div class="device-frame md-size"><div class="screen-slot" data-slot="interaction-presets"><div class="dynamic-island"></div><img class="shot-img" alt="交互预设" /></div></div>
+            <div class="phone-unit-label">交互预设</div>
+            <div class="phone-unit-sub">默认频道、排序规则与标签密度</div>
+          </div>
+        </div>
+        <div class="mobile-scroll-hint">左右滑动切换查看完整界面 →</div>
+      </div>
+    </section>
+
+    <!-- 层级六 · 锁屏伪装（配置页与实机锁屏效果对照） -->
+    <section class="showcase-section" id="disguise-layer">
+      <div class="container">
+        <div class="showcase-card-shell reveal">
+          <div class="split-pair-grid">
+            <div>
+              <div class="section-kicker">PRIVACY DISGUISE</div>
+              <h2 class="section-title mincho">锁屏伪装，随时守护隐私</h2>
+              <p class="section-lead">
+                开启后可自定义锁屏显示的歌名、艺术家与 1:1 伪装封面；日常环境下点亮屏幕，仅呈现常规音乐界面。
+              </p>
+
+              <button type="button" class="action-trigger-btn" id="disguiseSimBtn">
+                <svg class="sf-icon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span>演示「伪装实机效果」切换</span>
+              </button>
+            </div>
+
+            <div>
+              <div class="pair-stage" id="disguisePair">
+                <div class="phone-unit unit-source">
+                  <div class="device-frame md-size"><div class="screen-slot" data-slot="disguise-settings"><div class="dynamic-island"></div><img class="shot-img" alt="锁屏伪装配置" /></div></div>
+                  <div class="phone-unit-label">锁屏伪装设置</div>
+                </div>
+                <div class="phone-unit unit-preview">
+                  <div class="device-frame md-size"><div class="screen-slot" data-slot="disguise-lockscreen"><div class="dynamic-island"></div><img class="shot-img" alt="锁屏实机伪装效果" /></div></div>
+                  <div class="phone-unit-label">锁屏实际效果</div>
+                </div>
+              </div>
+              <div class="mobile-scroll-hint">左右滑动对比设置与锁屏效果 →</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -314,9 +384,9 @@
           <div class="minor-item">
             <div class="minor-title">
               <svg class="sf-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              睡眠与伪装
+              后台模糊与睡眠定时
             </div>
-            <div class="minor-desc">定时淡出停止、切屏模糊与自定义锁屏伪装。</div>
+            <div class="minor-desc">切换多任务时自动模糊隐私，支持定时淡出停止。</div>
           </div>
         </div>
       </div>
