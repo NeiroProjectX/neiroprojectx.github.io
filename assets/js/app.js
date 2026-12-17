@@ -17,7 +17,7 @@
           '<div class="skel-bar" style="width:74%"></div>' +
           '<div class="skel-bar" style="width:46%;height:9px"></div>' +
           '<div class="skel-bar" style="width:100%;height:5px;margin-top:12px"></div>' +
-          '<div class="skel-card" style="height:44px;border-radius:999px;margin-top:auto"></div>'
+          '<div class="skel-card" style="height:44px;border-radius:10px;margin-top:auto"></div>'
         );
       case "grid":
         return (
@@ -115,7 +115,20 @@
     document.querySelectorAll("img.neiro-app-icon").forEach((img) => {
       img.src = iconSrc;
     });
+    if (site.favicons) {
+      [["favicon32", "32"], ["favicon64", "64"], ["favicon192", "192"]].forEach(([id, sz]) => {
+        const link = document.getElementById(id);
+        const href = site.favicons[mode + sz];
+        if (link && href) link.href = href;
+      });
+    }
 
+    const toggleIcon = document.querySelector("#themeToggle svg");
+    if (toggleIcon) {
+      toggleIcon.innerHTML = mode === "dark"
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
     document.querySelectorAll(".screen-slot").forEach((slotEl) => {
       const meta = site.screens[slotEl.dataset.slot];
       const img = slotEl.querySelector("img.shot-img");
@@ -134,9 +147,22 @@
   }
 
   document.getElementById("themeToggle")?.addEventListener("click", () => {
-    html.setAttribute("data-theme", currentTheme() === "light" ? "dark" : "light");
+    const next = currentTheme() === "light" ? "dark" : "light";
+    html.setAttribute("data-theme", next);
+    try { sessionStorage.setItem("neiro-theme", next); } catch (e) {}
     syncAppearance();
   });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSchemeChange = (e) => {
+      try { sessionStorage.removeItem("neiro-theme"); } catch (err) {}
+      html.setAttribute("data-theme", e.matches ? "dark" : "light");
+      syncAppearance();
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+    else if (mq.addListener) mq.addListener(onSchemeChange);
+  }
 
   /* 4. Hero 5 屏立体弧形旋转舞台 */
   const keynoteStage = document.getElementById("keynoteStage");

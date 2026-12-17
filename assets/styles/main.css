@@ -157,13 +157,31 @@ code {
   flex-shrink: 0;
 }
 .brand-mark {
+  position: relative;
   width: 28px;
   height: 28px;
-  border-radius: 7.5px;
+  border-radius: 7px;
   overflow: hidden;
   flex-shrink: 0;
+  box-shadow:
+    0 2px 7px rgba(20, 18, 24, 0.16),
+    0 0 0 0.5px rgba(24, 22, 28, 0.12);
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.30);
+  pointer-events: none;
 }
 .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html[data-theme="dark"] .brand-mark,
+html[data-theme="dark"] .footer-app-icon {
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.44),
+    0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
 .nav-links {
   display: flex;
   align-items: center;
@@ -199,6 +217,7 @@ code {
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 .nav-pill-link:hover { background: var(--bg-band); }
+.nav-github:hover { border-color: var(--hairline-strong); color: var(--text); }
 .nav-afdian:hover { border-color: rgba(148, 108, 230, 0.45); color: var(--afdian-fg); }
 .nav-cta {
   height: 32px;
@@ -357,7 +376,7 @@ code {
 .hero-header {
   position: relative;
   z-index: 2;
-  max-width: 740px;
+  max-width: 840px;
   margin: 0 auto;
 }
 
@@ -391,8 +410,8 @@ code {
 }
 
 .hero h1 {
-  font-size: clamp(32px, 4.6vw, 54px);
-  line-height: 1.16;
+  font-size: clamp(30px, 4.2vw, 50px);
+  line-height: 1.18;
   margin-bottom: 12px;
 }
 .hero h1 span { color: var(--crimson-fg); }
@@ -758,13 +777,44 @@ code {
   margin-bottom: 18px;
 }
 .app-icon-box {
+  position: relative;
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: 11px;
   overflow: hidden;
   flex-shrink: 0;
+  box-shadow:
+    0 10px 22px rgba(190, 64, 65, 0.18),
+    0 3px 8px rgba(20, 18, 24, 0.14),
+    0 0 0 0.5px rgba(24, 22, 28, 0.12);
+}
+.app-icon-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px rgba(24, 22, 28, 0.08);
+  pointer-events: none;
 }
 .app-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html[data-theme="dark"] .app-icon-box {
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.52),
+    0 4px 10px rgba(190, 64, 65, 0.14),
+    0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
+.footer-app-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+  display: block;
+  box-shadow:
+    0 2px 5px rgba(20, 18, 24, 0.16),
+    0 0 0 0.5px rgba(24, 22, 28, 0.12);
+}
 .seg-bar {
   display: inline-flex;
   flex-wrap: wrap;
@@ -962,10 +1012,11 @@ footer {
 @media (max-width: 480px) {
   .container { padding: 0 16px; }
   .nav-shell { padding: max(10px, env(safe-area-inset-top)) 14px 0; }
-  .nav-bar { height: 48px; padding: 0 8px 0 12px; gap: 6px; }
+  .nav-bar { height: 48px; padding: 0 8px 0 11px; gap: 6px; }
+  .nav-right { gap: 5px; }
   .nav-pill-link span { display: none; }
-  .nav-pill-link { padding: 0 9px; }
-  .nav-cta { padding: 0 11px; font-size: 12px; }
+  .nav-icon-btn, .nav-pill-link { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 8px; }
+  .nav-cta { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
   .hero { padding: 28px 0 24px; }
   .hero h1 { font-size: 30px; }
   .hero-desc { font-size: 14.5px; margin-bottom: 22px; }

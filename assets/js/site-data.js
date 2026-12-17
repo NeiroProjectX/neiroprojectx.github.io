@@ -21,6 +21,14 @@ window.NEIRO_SITE = {
     light: "assets/icon-light.png",
     dark: "assets/icon-dark.png"
   },
+  favicons: {
+    light32: "assets/favicon-light-32.png",
+    light64: "assets/favicon-light-64.png",
+    light192: "assets/favicon-light-192.png",
+    dark32: "assets/favicon-dark-32.png",
+    dark64: "assets/favicon-dark-64.png",
+    dark192: "assets/favicon-dark-192.png"
+  },
   screens: {
     // Hero 五屏舞台
     "hero-home-card": {
