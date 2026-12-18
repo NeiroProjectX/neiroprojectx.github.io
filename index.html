@@ -8,21 +8,21 @@
   <meta name="theme-color" content="#F6F5F7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0C0C0F" media="(prefers-color-scheme: dark)" />
 
-  <!-- Favicon & 社交分享卡片（桌面端圆角图标 + Telegram / Discord / X 分享预览） -->
-  <link rel="icon" href="assets/favicon.ico" sizes="any" />
-  <link id="favicon32" rel="icon" type="image/png" sizes="32x32" href="assets/favicon-light-32.png" />
-  <link id="favicon64" rel="icon" type="image/png" sizes="64x64" href="assets/favicon-light-64.png" />
-  <link id="favicon192" rel="icon" type="image/png" sizes="192x192" href="assets/favicon-light-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <!-- Favicon & 社交分享卡片（高清 256px 圆角桌面角标 + 社交预览） -->
+  <link id="favicon256" rel="icon" type="image/png" sizes="256x256" href="assets/favicon-light-256.png?v=3" />
+  <link id="favicon192" rel="icon" type="image/png" sizes="192x192" href="assets/favicon-light-192.png?v=3" />
+  <link id="favicon64" rel="icon" type="image/png" sizes="64x64" href="assets/favicon-light-64.png?v=3" />
+  <link rel="icon" href="assets/favicon.ico?v=3" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=3" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Neiro — 为 iOS 而生的原生 ASMR 播放器" />
   <meta property="og:description" content="沉浸 · 原生 · 本地。集作品发现、沉浸播放、外源拓展与个人听觉档案于一体的原生客户端。" />
   <meta property="og:url" content="https://neiroprojectx.github.io/" />
-  <meta property="og:image" content="https://neiroprojectx.github.io/assets/og-cover.png?v=2" />
+  <meta property="og:image" content="https://neiroprojectx.github.io/assets/og-cover.png?v=3" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://neiroprojectx.github.io/assets/og-cover.png?v=2" />
+  <meta name="twitter:image" content="https://neiroprojectx.github.io/assets/og-cover.png?v=3" />
   <script>
     (function () {
       var saved = null;
@@ -30,9 +30,9 @@
       var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       var mode = (saved === "dark" || saved === "light") ? saved : (sysDark ? "dark" : "light");
       document.documentElement.setAttribute("data-theme", mode);
-      [["favicon32", "32"], ["favicon64", "64"], ["favicon192", "192"]].forEach(function (pair) {
+      [["favicon256", "256"], ["favicon192", "192"], ["favicon64", "64"]].forEach(function (pair) {
         var el = document.getElementById(pair[0]);
-        if (el) el.href = "assets/favicon-" + mode + "-" + pair[1] + ".png";
+        if (el) el.href = "assets/favicon-" + mode + "-" + pair[1] + ".png?v=3";
       });
     })();
   </script>
@@ -578,7 +578,7 @@ xcodegen generate &amp;&amp; open Neiro.xcodeproj
     <div class="lightbox-cap" id="lightboxCap"></div>
   </div>
 
-  <script src="assets/js/site-data.js?v=hd4"></script>
-  <script src="assets/js/app.js?v=hd4"></script>
+  <script src="assets/js/site-data.js?v=hd5"></script>
+  <script src="assets/js/app.js?v=hd5"></script>
 </body>
 </html>

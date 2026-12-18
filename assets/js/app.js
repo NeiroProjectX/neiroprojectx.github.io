@@ -116,7 +116,7 @@
       img.src = iconSrc;
     });
     if (site.favicons) {
-      [["favicon32", "32"], ["favicon64", "64"], ["favicon192", "192"]].forEach(([id, sz]) => {
+      [["favicon256", "256"], ["favicon192", "192"], ["favicon64", "64"]].forEach(([id, sz]) => {
         const link = document.getElementById(id);
         const href = site.favicons[mode + sz];
         if (link && href) link.href = href;
