@@ -587,7 +587,34 @@
     }
   });
 
-  /* 9. 获取区底部实时访问量与 GitHub 数据统计（失败时优雅静默隐藏） */
+  /* 9. 获取区底部实时访问量与 GitHub 数据统计（多源容错，失败时优雅静默隐藏） */
+  async function fetchJsonSafe(url, options, timeoutMs = 4500) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const r = await fetch(url, Object.assign({}, options, { signal: ctrl.signal }));
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (_) {
+      return null;
+    } finally {
+      clearTimeout(tid);
+    }
+  }
+
+  function hasVercountUvCookie() {
+    const key = "vercount_uv_" + (window.location.host || "neiroprojectx_github_io").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const cookieHit = document.cookie.split("; ").some((c) => c === key + "=1");
+    let lsHit = false;
+    try { lsHit = localStorage.getItem("neiro-vc-uv-v1") === "1"; } catch (_) {}
+    if (cookieHit || lsHit) return true;
+    try {
+      document.cookie = key + "=1; path=/; max-age=31536000; samesite=lax";
+      localStorage.setItem("neiro-vc-uv-v1", "1");
+    } catch (_) {}
+    return false;
+  }
+
   function revealMetric(cellId, valId, count) {
     const num = Number(count);
     if (!Number.isFinite(num) || num <= 0) return false;
@@ -610,68 +637,102 @@
   }
 
   async function loadLiveTelemetry() {
-    // 1. 网页访问计数（同会话缓存避免刷新刷数）
-    try {
-      let vcData = null;
-      const vcCached = sessionStorage.getItem("neiro-vc-v1");
-      if (vcCached) {
-        vcData = JSON.parse(vcCached);
-      } else {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 4500);
-        const r = await fetch("https://events.vercount.one/api/v2/log", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: "https://neiroprojectx.github.io/" }),
-          signal: ctrl.signal
-        });
-        clearTimeout(tid);
-        if (r.ok) {
-          const j = await r.json();
+    // 1. 网页访问计数（传入 isNewUv 触发 Vercount 独立访客计数，同会话缓存防刷新刷数）
+    const vcTask = (async () => {
+      try {
+        let vcData = null;
+        const vcCached = sessionStorage.getItem("neiro-vc-v2");
+        if (vcCached) {
+          vcData = JSON.parse(vcCached);
+        } else {
+          const isNewUv = !hasVercountUvCookie();
+          const j = await fetchJsonSafe("https://events.vercount.one/api/v2/log", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: "https://neiroprojectx.github.io/", isNewUv })
+          });
           if (j && j.data) {
             vcData = j.data;
-            try { sessionStorage.setItem("neiro-vc-v1", JSON.stringify(vcData)); } catch (_) {}
+            if ((vcData.site_pv || vcData.page_pv || 0) > 0) {
+              try { sessionStorage.setItem("neiro-vc-v2", JSON.stringify(vcData)); } catch (_) {}
+            }
           }
         }
-      }
-      if (vcData) {
-        revealMetric("statCellPv", "statSitePv", vcData.site_pv || vcData.page_pv);
-        revealMetric("statCellUv", "statSiteUv", vcData.site_uv);
-      }
-    } catch (_) {}
-
-    // 2. GitHub Releases 下载与 Stars（30 分钟本地缓存防限流）
-    try {
-      let gh = null;
-      const rawCache = localStorage.getItem("neiro-gh-stats-v1");
-      if (rawCache) {
-        const parsed = JSON.parse(rawCache);
-        if (parsed && Date.now() - parsed.ts < 30 * 60 * 1000) gh = parsed;
-      }
-      if (!gh) {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 4500);
-        const [repoRes, relRes] = await Promise.all([
-          fetch("https://api.github.com/repos/NeiroProjectX/Neiro", { signal: ctrl.signal }),
-          fetch("https://api.github.com/repos/NeiroProjectX/Neiro/releases?per_page=100", { signal: ctrl.signal })
-        ]);
-        clearTimeout(tid);
-        if (repoRes.ok || relRes.ok) {
-          const repoJson = repoRes.ok ? await repoRes.json() : null;
-          const relJson = relRes.ok ? await relRes.json() : null;
-          const downloads = Array.isArray(relJson)
-            ? relJson.reduce((acc, rel) => acc + (Array.isArray(rel.assets) ? rel.assets.reduce((s, a) => s + (a.download_count || 0), 0) : 0), 0)
-            : 0;
-          const stars = repoJson ? (repoJson.stargazers_count || 0) : 0;
-          gh = { ts: Date.now(), stars, downloads };
-          try { localStorage.setItem("neiro-gh-stats-v1", JSON.stringify(gh)); } catch (_) {}
+        if (vcData) {
+          revealMetric("statCellPv", "statSitePv", vcData.site_pv || vcData.page_pv);
+          revealMetric("statCellUv", "statSiteUv", vcData.site_uv);
         }
-      }
-      if (gh) {
-        revealMetric("statCellDl", "statRepoDl", gh.downloads);
-        revealMetric("statCellStars", "statRepoStars", gh.stars);
-      }
-    } catch (_) {}
+      } catch (_) {}
+    })();
+
+    // 2. GitHub Releases 下载与 Stars（ungh 边缘缓存 -> Shields JSON -> 官方 API 三重容错）
+    const ghTask = (async () => {
+      try {
+        let gh = null;
+        const rawCache = localStorage.getItem("neiro-gh-stats-v2");
+        if (rawCache) {
+          const parsed = JSON.parse(rawCache);
+          if (parsed && (parsed.stars > 0 || parsed.downloads > 0) && Date.now() - parsed.ts < 15 * 60 * 1000) {
+            gh = parsed;
+          }
+        }
+        if (!gh) {
+          let stars = 0;
+          let downloads = 0;
+
+          // Tier 1: ungh.cc (免 GitHub 单 IP 限流)
+          const [unghRepo, unghRel] = await Promise.all([
+            fetchJsonSafe("https://ungh.cc/repos/NeiroProjectX/Neiro"),
+            fetchJsonSafe("https://ungh.cc/repos/NeiroProjectX/Neiro/releases")
+          ]);
+          if (unghRepo && unghRepo.repo && Number(unghRepo.repo.stars) > 0) {
+            stars = Number(unghRepo.repo.stars);
+          }
+          if (unghRel && Array.isArray(unghRel.releases)) {
+            downloads = unghRel.releases.reduce(
+              (acc, rel) => acc + (Array.isArray(rel.assets) ? rel.assets.reduce((s, a) => s + (Number(a.downloadCount) || 0), 0) : 0),
+              0
+            );
+          }
+
+          // Tier 2: Shields.io JSON
+          if (stars <= 0 || downloads <= 0) {
+            const [shStars, shDl] = await Promise.all([
+              stars <= 0 ? fetchJsonSafe("https://img.shields.io/github/stars/NeiroProjectX/Neiro.json") : Promise.resolve(null),
+              downloads <= 0 ? fetchJsonSafe("https://img.shields.io/github/downloads/NeiroProjectX/Neiro/total.json") : Promise.resolve(null)
+            ]);
+            if (stars <= 0 && shStars && Number(shStars.value) > 0) stars = Number(shStars.value);
+            if (downloads <= 0 && shDl && Number(shDl.value) > 0) downloads = Number(shDl.value);
+          }
+
+          // Tier 3: api.github.com 直连兜底
+          if (stars <= 0 || downloads <= 0) {
+            const [ghRepo, ghRel] = await Promise.all([
+              stars <= 0 ? fetchJsonSafe("https://api.github.com/repos/NeiroProjectX/Neiro") : Promise.resolve(null),
+              downloads <= 0 ? fetchJsonSafe("https://api.github.com/repos/NeiroProjectX/Neiro/releases?per_page=100") : Promise.resolve(null)
+            ]);
+            if (stars <= 0 && ghRepo && Number(ghRepo.stargazers_count) > 0) stars = Number(ghRepo.stargazers_count);
+            if (downloads <= 0 && Array.isArray(ghRel)) {
+              downloads = ghRel.reduce(
+                (acc, rel) => acc + (Array.isArray(rel.assets) ? rel.assets.reduce((s, a) => s + (Number(a.download_count) || 0), 0) : 0),
+                0
+              );
+            }
+          }
+
+          if (stars > 0 || downloads > 0) {
+            gh = { ts: Date.now(), stars, downloads };
+            try { localStorage.setItem("neiro-gh-stats-v2", JSON.stringify(gh)); } catch (_) {}
+          }
+        }
+        if (gh) {
+          revealMetric("statCellDl", "statRepoDl", gh.downloads);
+          revealMetric("statCellStars", "statRepoStars", gh.stars);
+        }
+      } catch (_) {}
+    })();
+
+    await Promise.all([vcTask, ghTask]);
   }
 
   // 初始化（桌面展示 3D 弧形，窄屏水平居中全屏播放器但不触发纵向页面跳动）
