@@ -1243,6 +1243,35 @@ html[data-theme="dark"] .app-icon-box {
 }
 .copy-ok { font-size: 12.5px; color: var(--crimson-fg); opacity: 0; transition: opacity 0.2s ease; }
 .copy-ok.show { opacity: 1; }
+.install-telemetry {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+.install-telemetry[hidden] { display: none; }
+.t-cell {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.t-cell:not([hidden]) ~ .t-cell:not([hidden]) {
+  padding-left: 20px;
+  border-left: 1px solid var(--hairline);
+}
+.t-cell[hidden] { display: none; }
+.t-val {
+  font-family: var(--font-mincho);
+  font-size: 20px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.t-cell.accent .t-val { color: var(--crimson-fg); }
+.t-lbl { font-size: 11.5px; color: var(--text-3); margin-top: 3px; }
 .community-panel {
   display: flex;
   flex-direction: column;
@@ -1366,9 +1395,13 @@ footer {
   .carousel-3d-stage::-webkit-scrollbar { display: none; }
   .keynote-phone, .c3d-phone {
     position: static;
+    left: auto;
+    top: auto;
+    margin-left: 0;
+    margin-top: 0;
     transform: none !important;
     opacity: 1 !important;
-    width: 234px;
+    width: 228px;
     flex-shrink: 0;
     scroll-snap-align: center;
   }
@@ -1397,12 +1430,31 @@ footer {
   .arc-trio-stage .phone-unit,
   .cascade-quad .phone-unit {
     position: static;
+    left: auto;
+    top: auto;
     margin-left: 0;
-    width: auto;
+    width: 228px;
+    flex-shrink: 0;
     scroll-snap-align: center;
     transform: none !important;
     opacity: 1 !important;
     filter: none !important;
+  }
+  .keynote-phone .device-frame,
+  .c3d-phone .device-frame,
+  .overlap-stack .device-frame,
+  .arc-trio-stage .device-frame,
+  .cascade-quad .device-frame {
+    width: 100%;
+    border-radius: 26px;
+    padding: 5px;
+  }
+  .keynote-phone .screen-slot,
+  .c3d-phone .screen-slot,
+  .overlap-stack .screen-slot,
+  .arc-trio-stage .screen-slot,
+  .cascade-quad .screen-slot {
+    border-radius: 21px;
   }
 
   .mobile-scroll-hint { display: block; }
@@ -1431,7 +1483,13 @@ footer {
   .keynote-nav { gap: 3px; padding: 4px; border-radius: 10px; }
   .keynote-tab { padding: 5px 10px; font-size: 12px; border-radius: 6.5px; }
   .showcase-section { padding: 52px 0; }
-  .device-frame.sm-size, .device-frame.md-size { width: 226px; }
+  .keynote-phone, .c3d-phone,
+  .overlap-stack .stack-unit,
+  .arc-trio-stage .phone-unit,
+  .cascade-quad .phone-unit { width: 220px; }
+  .stage-switch-btn { padding: 5px 9px; font-size: 11.5px; gap: 4px; }
+  .install-telemetry { gap: 14px; }
+  .t-cell:not([hidden]) ~ .t-cell:not([hidden]) { padding-left: 14px; }
   .minor-grid { grid-template-columns: 1fr; gap: 16px; }
   .install-panel, .community-panel { padding: 20px; border-radius: 14px; }
 }

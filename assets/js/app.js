@@ -587,8 +587,97 @@
     }
   });
 
+  /* 9. 获取区底部实时访问量与 GitHub 数据统计（失败时优雅静默隐藏） */
+  function revealMetric(cellId, valId, count) {
+    const num = Number(count);
+    if (!Number.isFinite(num) || num <= 0) return false;
+    const cell = document.getElementById(cellId);
+    const valEl = document.getElementById(valId);
+    const wrap = document.getElementById("installTelemetry");
+    if (!cell || !valEl || !wrap) return false;
+    cell.hidden = false;
+    wrap.hidden = false;
+    const t0 = performance.now();
+    const dur = 480;
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      valEl.textContent = Math.round(num * ease).toLocaleString("en-US");
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    return true;
+  }
+
+  async function loadLiveTelemetry() {
+    // 1. 网页访问计数（同会话缓存避免刷新刷数）
+    try {
+      let vcData = null;
+      const vcCached = sessionStorage.getItem("neiro-vc-v1");
+      if (vcCached) {
+        vcData = JSON.parse(vcCached);
+      } else {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
+        const r = await fetch("https://events.vercount.one/api/v2/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: "https://neiroprojectx.github.io/" }),
+          signal: ctrl.signal
+        });
+        clearTimeout(tid);
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.data) {
+            vcData = j.data;
+            try { sessionStorage.setItem("neiro-vc-v1", JSON.stringify(vcData)); } catch (_) {}
+          }
+        }
+      }
+      if (vcData) {
+        revealMetric("statCellPv", "statSitePv", vcData.site_pv || vcData.page_pv);
+        revealMetric("statCellUv", "statSiteUv", vcData.site_uv);
+      }
+    } catch (_) {}
+
+    // 2. GitHub Releases 下载与 Stars（30 分钟本地缓存防限流）
+    try {
+      let gh = null;
+      const rawCache = localStorage.getItem("neiro-gh-stats-v1");
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (parsed && Date.now() - parsed.ts < 30 * 60 * 1000) gh = parsed;
+      }
+      if (!gh) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
+        const [repoRes, relRes] = await Promise.all([
+          fetch("https://api.github.com/repos/NeiroProjectX/Neiro", { signal: ctrl.signal }),
+          fetch("https://api.github.com/repos/NeiroProjectX/Neiro/releases?per_page=100", { signal: ctrl.signal })
+        ]);
+        clearTimeout(tid);
+        if (repoRes.ok || relRes.ok) {
+          const repoJson = repoRes.ok ? await repoRes.json() : null;
+          const relJson = relRes.ok ? await relRes.json() : null;
+          const downloads = Array.isArray(relJson)
+            ? relJson.reduce((acc, rel) => acc + (Array.isArray(rel.assets) ? rel.assets.reduce((s, a) => s + (a.download_count || 0), 0) : 0), 0)
+            : 0;
+          const stars = repoJson ? (repoJson.stargazers_count || 0) : 0;
+          gh = { ts: Date.now(), stars, downloads };
+          try { localStorage.setItem("neiro-gh-stats-v1", JSON.stringify(gh)); } catch (_) {}
+        }
+      }
+      if (gh) {
+        revealMetric("statCellDl", "statRepoDl", gh.downloads);
+        revealMetric("statCellStars", "statRepoStars", gh.stars);
+      }
+    } catch (_) {}
+  }
+
   // 初始化（桌面展示 3D 弧形，窄屏水平居中全屏播放器但不触发纵向页面跳动）
   initScreenSlots();
   syncAppearance();
   layoutKeynote(2, window.innerWidth <= 980, false);
+  layoutCustomize3D(1, window.innerWidth <= 980);
+  loadLiveTelemetry();
 })();
