@@ -37,7 +37,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="assets/styles/main.css" />
+  <link rel="stylesheet" href="assets/styles/main.css?v=hd4" />
 </head>
 <body>
 
@@ -75,6 +75,7 @@
         </a>
         <a href="#download" class="nav-cta">下载</a>
       </div>
+      <div class="nav-progress" id="navProgress" aria-hidden="true"></div>
     </nav>
   </div>
 
@@ -91,10 +92,7 @@
           </div>
 
           <h1 class="mincho">为 iOS 而生的 <span>原生 ASMR 播放器</span></h1>
-          <div class="hero-tagline">沉浸 · 原生 · 本地</div>
-          <p class="hero-desc">
-            作品浏览、沉浸播放与听觉档案，收于一处。
-          </p>
+          <div class="hero-tagline" style="margin-bottom:26px">沉浸 · 原生 · 本地</div>
 
           <div class="hero-actions">
             <a href="#download" class="btn-primary">获取安装包</a>
@@ -149,80 +147,100 @@
       </div>
     </section>
 
-    <!-- 层级一 · 浏览层与长按快捷预览 -->
+    <!-- 层级一 · 浏览层与长按快捷预览（重叠切换舞台） -->
     <section class="showcase-section" id="browse-layer">
+      <div class="section-glow glow-right" aria-hidden="true"></div>
       <div class="container">
-        <div class="showcase-card-shell reveal">
-          <div class="split-pair-grid">
-            <div>
-              <div class="section-kicker">BROWSE &amp; PREVIEW</div>
-              <h2 class="section-title mincho">双视图切换，长按即刻预览</h2>
-              <p class="section-lead">
-                卡片与列表随时切换；长按作品即可直接预览评分、标签与快捷操作。
-              </p>
+        <div class="unified-split reveal">
+          <div>
+            <div class="section-kicker">BROWSE &amp; PREVIEW</div>
+            <h2 class="section-title mincho">双视图切换，长按即刻预览</h2>
+            <p class="section-lead">
+              双列卡片与单列列表随心切换，长按原地预览详情与菜单。
+            </p>
 
-              <button type="button" class="action-trigger-btn" id="longpressSimBtn">演示「长按唤起预览」动效</button>
-            </div>
+            <button type="button" class="action-trigger-btn" id="longpressSimBtn" aria-pressed="false" style="margin-top:24px">
+              <span class="trigger-indicator" aria-hidden="true"></span>
+              <span class="trigger-label">模拟长按唤起预览</span>
+            </button>
+          </div>
 
-            <div>
-              <div class="pair-stage" id="longpressPair">
-                <div class="phone-unit unit-source">
-                  <div class="device-frame md-size"><div class="screen-slot" data-slot="browse-trigger"><div class="dynamic-island"></div><img class="shot-img" alt="主页卡片列表浏览" /></div></div>
-                  <div class="phone-unit-label">主页作品流</div>
+          <div>
+            <div class="overlap-stack" id="longpressPair">
+              <div class="phone-unit stack-unit unit-source" data-parallax="-10">
+                <div class="device-frame md-size">
+                  <div class="screen-slot" data-slot="browse-trigger">
+                    <div class="dynamic-island"></div>
+                    <img class="shot-img" alt="主页卡片列表浏览" />
+                    <div class="touch-press-ring" aria-hidden="true"></div>
+                  </div>
                 </div>
-                <div class="phone-unit unit-preview">
-                  <div class="device-frame md-size"><div class="screen-slot" data-slot="browse-longpress"><div class="dynamic-island"></div><img class="shot-img" alt="长按放大预览与快捷菜单" /></div></div>
-                  <div class="phone-unit-label">长按弹出预览</div>
-                </div>
+                <div class="phone-unit-label">主页作品流</div>
               </div>
-              <div class="mobile-scroll-hint">左右滑动对比触发前后 →</div>
+              <div class="phone-unit stack-unit unit-preview" data-parallax="12">
+                <div class="device-frame md-size">
+                  <div class="screen-slot" data-slot="browse-longpress">
+                    <div class="dynamic-island"></div>
+                    <img class="shot-img" alt="长按放大预览与快捷菜单" />
+                  </div>
+                </div>
+                <div class="phone-unit-label">长按弹出预览</div>
+              </div>
             </div>
+            <div class="mobile-scroll-hint">左右滑动对比 →</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 层级二 · 点进作品详情与关联发现 -->
+    <!-- 层级二 · 点进作品详情与关联发现（重叠切换 + 极简序号索引） -->
     <section class="showcase-section" id="detail-layer">
+      <div class="section-glow glow-left" aria-hidden="true"></div>
       <div class="container">
-        <div class="showcase-card-shell reveal">
-          <div class="split-pair-grid reverse">
-            <div class="pair-wrap-col">
-              <div class="pair-stage">
-                <div class="phone-unit">
-                  <div class="device-frame md-size"><div class="screen-slot" data-slot="work-detail"><div class="dynamic-island"></div><img class="shot-img" alt="作品详情主屏" /></div></div>
-                  <div class="phone-unit-label">作品详情</div>
-                </div>
-                <div class="phone-unit">
-                  <div class="device-frame md-size"><div class="screen-slot" data-slot="work-relations"><div class="dynamic-island"></div><img class="shot-img" alt="目录树、系列、社团与声优关联" /></div></div>
-                  <div class="phone-unit-label">目录与关联作品</div>
-                </div>
+        <div class="unified-split reverse reveal">
+          <div class="pair-wrap-col">
+            <div class="overlap-stack stack-swap focus-0" id="detailPair">
+              <div class="phone-unit stack-unit is-stack-front" data-detail-idx="0" data-parallax="10">
+                <div class="device-frame md-size"><div class="screen-slot" data-slot="work-detail"><div class="dynamic-island"></div><img class="shot-img" alt="作品详情主屏" /></div></div>
+                <div class="phone-unit-label">作品详情</div>
               </div>
-              <div class="mobile-scroll-hint">左右滑动查看详情与关联 →</div>
+              <div class="phone-unit stack-unit" data-detail-idx="1" data-parallax="-10">
+                <div class="device-frame md-size"><div class="screen-slot" data-slot="work-relations"><div class="dynamic-island"></div><img class="shot-img" alt="目录树、系列、社团与声优关联" /></div></div>
+                <div class="phone-unit-label">目录与关联作品</div>
+              </div>
             </div>
+            <div class="mobile-scroll-hint">左右滑动查看 →</div>
+          </div>
 
-            <div>
-              <div class="section-kicker">WORK DETAIL</div>
-              <h2 class="section-title mincho">完整详情与关联脉络</h2>
-              <p class="section-lead">
-                一屏总览封面、星级评价、音轨目录及关联推荐。
-              </p>
+          <div>
+            <div class="section-kicker">WORK DETAIL</div>
+            <h2 class="section-title mincho">完整详情与关联脉络</h2>
+            <p class="section-lead">
+              一屏总览封面评价、音轨目录与关联推荐。
+            </p>
 
-              <ul class="detail-list">
-                <li>
-                  <span><strong>音轨目录树</strong>：分目录展示音频文件，支持整轨播放与缓存。</span>
-                </li>
-                <li>
-                  <span><strong>关联作品</strong>：同屏衔接系列时间轴、同社团与同声优作品。</span>
-                </li>
-              </ul>
+            <div class="spec-lines" id="detailMatrix">
+              <button type="button" class="spec-row active" data-detail-target="0">
+                <span class="spec-num">01</span>
+                <span class="spec-body">
+                  <strong>音轨目录树</strong>
+                  <span>分目录展示音频文件，支持整轨播放与缓存。</span>
+                </span>
+              </button>
+              <button type="button" class="spec-row" data-detail-target="1">
+                <span class="spec-num">02</span>
+                <span class="spec-body">
+                  <strong>系列 · 社团 · 声优关联</strong>
+                  <span>同屏衔接系列时间轴及同声优、同社团作品。</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 层级三 · 个人听觉档案：收听统计、癖好雷达与我的进度 -->
+    <!-- 层级三 · 个人听觉档案（3D 弧形扇面舞台） -->
     <section class="showcase-section" id="insights-layer">
       <div class="container">
         <div class="section-head-centered reveal">
@@ -233,129 +251,172 @@
           </p>
         </div>
 
-        <div class="trio-stage reveal">
-          <div class="phone-unit" data-parallax="-8">
-            <div class="device-frame md-size"><div class="screen-slot" data-slot="listening-stats"><div class="dynamic-island"></div><img class="shot-img" alt="收听统计" /></div></div>
-            <div class="phone-unit-label">收听统计</div>
-            <div class="phone-unit-sub">日周月年汇总、昼夜作息与年度热力图</div>
+        <div class="podium-wrap reveal">
+          <div class="podium-aura" aria-hidden="true"></div>
+          <div class="arc-trio-stage" id="insightsStage" data-scroll-arc>
+            <div class="phone-unit arc-unit" data-arc-idx="0" data-parallax="-10">
+              <div class="device-frame md-size"><div class="screen-slot" data-slot="listening-stats"><div class="dynamic-island"></div><img class="shot-img" alt="收听统计" /></div></div>
+              <div class="phone-unit-label">收听统计</div>
+              <div class="phone-unit-sub">日周月年汇总、昼夜作息与年度热力图</div>
+            </div>
+
+            <div class="phone-unit arc-unit is-arc-center" data-arc-idx="1" data-parallax="12">
+              <div class="device-frame md-size"><div class="screen-slot" data-slot="taste-radar"><div class="dynamic-island"></div><img class="shot-img" alt="癖好雷达 玉玦罗盘" /></div></div>
+              <div class="phone-unit-label">癖好雷达 · 玉玦罗盘</div>
+              <div class="phone-unit-sub">18 维听觉偏好分布与代表作时长排行</div>
+            </div>
+
+            <div class="phone-unit arc-unit" data-arc-idx="2" data-parallax="-10">
+              <div class="device-frame md-size"><div class="screen-slot" data-slot="my-progress"><div class="dynamic-island"></div><img class="shot-img" alt="我的进度" /></div></div>
+              <div class="phone-unit-label">我的进度</div>
+              <div class="phone-unit-sub">分类管理想听、在听、听过与断点续播</div>
+            </div>
           </div>
 
-          <div class="phone-unit" data-parallax="12">
-            <div class="device-frame md-size"><div class="screen-slot" data-slot="taste-radar"><div class="dynamic-island"></div><img class="shot-img" alt="癖好雷达 玉玦罗盘" /></div></div>
-            <div class="phone-unit-label">癖好雷达 · 玉玦罗盘</div>
-            <div class="phone-unit-sub">18 维听觉偏好分布与代表作时长排行</div>
+          <div style="text-align:center">
+            <div class="stage-switch-bar liquid-glass" id="insightsNav">
+              <button type="button" class="stage-switch-btn" data-arc-target="0">收听统计</button>
+              <button type="button" class="stage-switch-btn active" data-arc-target="1">玉玦罗盘</button>
+              <button type="button" class="stage-switch-btn" data-arc-target="2">我的进度</button>
+            </div>
           </div>
 
-          <div class="phone-unit" data-parallax="-8">
-            <div class="device-frame md-size"><div class="screen-slot" data-slot="my-progress"><div class="dynamic-island"></div><img class="shot-img" alt="我的进度" /></div></div>
-            <div class="phone-unit-label">我的进度</div>
-            <div class="phone-unit-sub">分类管理想听、在听、听过与断点续播</div>
+          <div class="metric-triad">
+            <div class="metric-cell"><strong>24h</strong><span>昼夜收听节律与年度热力</span></div>
+            <div class="metric-cell"><strong>18 维</strong><span>标签加权生成个人玉玦罗盘</span></div>
+            <div class="metric-cell"><strong>4 态</strong><span>想听 · 在听 · 听过与断点续播</span></div>
           </div>
         </div>
-        <div class="mobile-scroll-hint">左右滑动切换查看完整界面 →</div>
+        <div class="mobile-scroll-hint">左右滑动切换 →</div>
       </div>
     </section>
 
-    <!-- 层级四 · 设置、多账号切换、网络代理与存储管理（紧邻放置账号与设置） -->
+    <!-- 层级四 · 设置、多账号切换、网络代理与存储管理 -->
     <section class="showcase-section" id="settings-layer">
       <div class="container">
-        <div class="band-container reveal">
-          <div class="section-head-centered">
-            <div class="section-kicker">SETTINGS · ACCOUNTS · NETWORK</div>
-            <h2 class="section-title mincho">设置、多账号、网络与存储管理</h2>
-            <p class="section-lead">
-              紧邻设置入口无缝切换多源账号，直观管理自建服务器、代理节点与本地缓存。
-            </p>
-          </div>
-
-          <div class="quad-stage">
-            <div class="phone-unit">
-              <div class="device-frame sm-size"><div class="screen-slot" data-slot="settings-main"><div class="dynamic-island"></div><img class="shot-img" alt="设置与继续收听" /></div></div>
-              <div class="phone-unit-label">设置与继续收听</div>
-            </div>
-
-            <div class="phone-unit">
-              <div class="device-frame sm-size"><div class="screen-slot" data-slot="account-switch"><div class="dynamic-island"></div><img class="shot-img" alt="多账号隔离切换" /></div></div>
-              <div class="phone-unit-label">多账号隔离切换</div>
-            </div>
-
-            <div class="phone-unit">
-              <div class="device-frame sm-size"><div class="screen-slot" data-slot="network-proxy"><div class="dynamic-island"></div><img class="shot-img" alt="网络代理与自建 Kikoeru" /></div></div>
-              <div class="phone-unit-label">网络代理与节点</div>
-            </div>
-
-            <div class="phone-unit">
-              <div class="device-frame sm-size"><div class="screen-slot" data-slot="storage-manage"><div class="dynamic-island"></div><img class="shot-img" alt="存储管理与备份" /></div></div>
-              <div class="phone-unit-label">存储管理与备份</div>
-            </div>
-          </div>
-          <div class="mobile-scroll-hint">左右滑动切换查看完整界面 →</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 层级五 · 偏好设定、颜色模式与交互预设（三屏个性定制专场） -->
-    <section class="showcase-section" id="customize-layer">
-      <div class="container">
         <div class="section-head-centered reveal">
-          <div class="section-kicker">PREFERENCES &amp; APPEARANCE</div>
-          <h2 class="section-title mincho">偏好设定、颜色模式与交互预设</h2>
+          <div class="section-kicker">SETTINGS · ACCOUNTS · NETWORK</div>
+          <h2 class="section-title mincho">设置、多账号、网络与存储管理</h2>
           <p class="section-lead">
-            三语界面、12 套传统色主题与悬浮歌词配色、首页频道与排序全部随心定制。
+            多源账号无缝切换，直观管理自建节点与本地缓存。
           </p>
         </div>
 
-        <div class="trio-stage reveal">
-          <div class="phone-unit" data-parallax="-8">
-            <div class="device-frame md-size"><div class="screen-slot" data-slot="preferences-root"><div class="dynamic-island"></div><img class="shot-img" alt="偏好设定" /></div></div>
-            <div class="phone-unit-label">偏好设定</div>
-            <div class="phone-unit-sub">三语切换、音频偏好与播放控制</div>
+        <div class="cascade-quad reveal" id="settingsStage">
+          <div class="phone-unit is-quad-active" data-quad-idx="0" data-parallax="-10">
+            <div class="device-frame sm-size"><div class="screen-slot" data-slot="settings-main"><div class="dynamic-island"></div><img class="shot-img" alt="设置与继续收听" /></div></div>
+            <div class="step-label-row"><span class="step-index">01</span><span class="phone-unit-label">设置与继续收听</span></div>
           </div>
 
-          <div class="phone-unit" data-parallax="12">
-            <div class="device-frame md-size"><div class="screen-slot" data-slot="preferences-theme"><div class="dynamic-island"></div><img class="shot-img" alt="颜色模式与悬浮歌词" /></div></div>
-            <div class="phone-unit-label">颜色模式与悬浮歌词</div>
-            <div class="phone-unit-sub">12 套主色与自定义悬浮歌词配色</div>
+          <div class="phone-unit" data-quad-idx="1" data-parallax="12">
+            <div class="device-frame sm-size"><div class="screen-slot" data-slot="account-switch"><div class="dynamic-island"></div><img class="shot-img" alt="多账号隔离切换" /></div></div>
+            <div class="step-label-row"><span class="step-index">02</span><span class="phone-unit-label">多账号隔离切换</span></div>
           </div>
 
-          <div class="phone-unit" data-parallax="-8">
-            <div class="device-frame md-size"><div class="screen-slot" data-slot="interaction-presets"><div class="dynamic-island"></div><img class="shot-img" alt="交互预设" /></div></div>
-            <div class="phone-unit-label">交互预设</div>
-            <div class="phone-unit-sub">默认频道、排序规则与标签密度</div>
+          <div class="phone-unit" data-quad-idx="2" data-parallax="-10">
+            <div class="device-frame sm-size"><div class="screen-slot" data-slot="network-proxy"><div class="dynamic-island"></div><img class="shot-img" alt="网络代理与自建 Kikoeru" /></div></div>
+            <div class="step-label-row"><span class="step-index">03</span><span class="phone-unit-label">网络代理与节点</span></div>
+          </div>
+
+          <div class="phone-unit" data-quad-idx="3" data-parallax="12">
+            <div class="device-frame sm-size"><div class="screen-slot" data-slot="storage-manage"><div class="dynamic-island"></div><img class="shot-img" alt="存储管理与备份" /></div></div>
+            <div class="step-label-row"><span class="step-index">04</span><span class="phone-unit-label">存储管理与备份</span></div>
           </div>
         </div>
-        <div class="mobile-scroll-hint">左右滑动切换查看完整界面 →</div>
+
+        <div style="text-align:center">
+          <div class="stage-switch-bar liquid-glass" id="settingsNav">
+            <button type="button" class="stage-switch-btn active" data-quad-target="0"><span class="inline-num">01</span> 设置入口</button>
+            <button type="button" class="stage-switch-btn" data-quad-target="1"><span class="inline-num">02</span> 账号切换</button>
+            <button type="button" class="stage-switch-btn" data-quad-target="2"><span class="inline-num">03</span> 网络与镜像</button>
+            <button type="button" class="stage-switch-btn" data-quad-target="3"><span class="inline-num">04</span> 存储管理</button>
+          </div>
+        </div>
+        <div class="mobile-scroll-hint">左右滑动切换 →</div>
       </div>
     </section>
 
-    <!-- 层级六 · 锁屏伪装（配置页与实机锁屏效果对照） -->
-    <section class="showcase-section" id="disguise-layer">
+    <!-- 层级五 · 偏好设定、颜色模式与交互预设 -->
+    <section class="showcase-section" id="customize-layer">
       <div class="container">
-        <div class="showcase-card-shell reveal">
-          <div class="split-pair-grid">
-            <div>
-              <div class="section-kicker">PRIVACY DISGUISE</div>
-              <h2 class="section-title mincho">锁屏伪装，随时守护隐私</h2>
-              <p class="section-lead">
-                开启后可自定义锁屏显示的歌名、艺术家与 1:1 伪装封面；日常环境下点亮屏幕，仅呈现常规音乐界面。
-              </p>
+        <div class="section-head-centered reveal" style="margin-bottom:24px">
+          <div class="section-kicker">PREFERENCES &amp; APPEARANCE</div>
+          <h2 class="section-title mincho">偏好设定、颜色模式与交互预设</h2>
+          <p class="section-lead">
+            三语界面、12 套传统色主调与交互细节随心定制。
+          </p>
+        </div>
 
-              <button type="button" class="action-trigger-btn" id="disguiseSimBtn">演示「伪装实机效果」切换</button>
+        <div style="text-align:center;margin-bottom:24px" class="reveal">
+          <div class="stage-switch-bar liquid-glass" id="customizeSwitchboard">
+            <button type="button" class="stage-switch-btn" data-cust-target="0"><span class="inline-num">01</span> 偏好设定</button>
+            <button type="button" class="stage-switch-btn active" data-cust-target="1"><span class="inline-num">02</span> 颜色与悬浮歌词</button>
+            <button type="button" class="stage-switch-btn" data-cust-target="2"><span class="inline-num">03</span> 交互预设</button>
+          </div>
+          <div class="stage-active-caption" id="customizeCaption">12 套传统色主调与自定义悬浮歌词配色</div>
+        </div>
+
+        <div class="carousel-3d-stage reveal" id="customizeStage">
+          <div class="phone-unit c3d-phone" data-cust-idx="0">
+            <div class="device-frame md-size"><div class="screen-slot" data-slot="preferences-root"><div class="dynamic-island"></div><img class="shot-img" alt="偏好设定" /></div></div>
+            <div class="phone-unit-label">偏好设定</div>
+          </div>
+
+          <div class="phone-unit c3d-phone is-c3d-center" data-cust-idx="1">
+            <div class="device-frame md-size"><div class="screen-slot" data-slot="preferences-theme"><div class="dynamic-island"></div><img class="shot-img" alt="颜色模式与悬浮歌词" /></div></div>
+            <div class="phone-unit-label">颜色模式与悬浮歌词</div>
+          </div>
+
+          <div class="phone-unit c3d-phone" data-cust-idx="2">
+            <div class="device-frame md-size"><div class="screen-slot" data-slot="interaction-presets"><div class="dynamic-island"></div><img class="shot-img" alt="交互预设" /></div></div>
+            <div class="phone-unit-label">交互预设</div>
+          </div>
+        </div>
+        <div class="mobile-scroll-hint">左右滑动切换 →</div>
+      </div>
+    </section>
+
+    <!-- 层级六 · 锁屏伪装（重叠切换 + 亮屏唤醒演示） -->
+    <section class="showcase-section" id="disguise-layer">
+      <div class="section-glow glow-right" aria-hidden="true"></div>
+      <div class="container">
+        <div class="unified-split reveal">
+          <div>
+            <div class="section-kicker">PRIVACY DISGUISE</div>
+            <h2 class="section-title mincho">锁屏伪装，随时守护隐私</h2>
+            <p class="section-lead">
+              自定义锁屏歌名、艺术家与 1:1 封面，日常亮屏仅呈现常规音乐界面。
+            </p>
+
+            <div class="disguise-quote" id="disguiseTelemetry">
+              <div><span>当前状态</span><strong id="disguiseStateText">配置设置</strong></div>
+              <div><span>伪装信息</span><strong>私の二つの目 · 初音ミク</strong></div>
             </div>
 
-            <div>
-              <div class="pair-stage" id="disguisePair">
-                <div class="phone-unit unit-source">
-                  <div class="device-frame md-size"><div class="screen-slot" data-slot="disguise-settings"><div class="dynamic-island"></div><img class="shot-img" alt="锁屏伪装配置" /></div></div>
-                  <div class="phone-unit-label">锁屏伪装设置</div>
-                </div>
-                <div class="phone-unit unit-preview">
-                  <div class="device-frame md-size"><div class="screen-slot" data-slot="disguise-lockscreen"><div class="dynamic-island"></div><img class="shot-img" alt="锁屏实机伪装效果" /></div></div>
-                  <div class="phone-unit-label">锁屏实际效果</div>
-                </div>
+            <button type="button" class="action-trigger-btn" id="disguiseSimBtn" aria-pressed="false">
+              <span class="trigger-indicator" aria-hidden="true"></span>
+              <span class="trigger-label">点亮实机伪装锁屏</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="overlap-stack disguise-pair" id="disguisePair">
+              <div class="phone-unit stack-unit unit-source" data-parallax="-10">
+                <div class="device-frame md-size"><div class="screen-slot" data-slot="disguise-settings"><div class="dynamic-island"></div><img class="shot-img" alt="锁屏伪装配置" /></div></div>
+                <div class="phone-unit-label">锁屏伪装设置</div>
               </div>
-              <div class="mobile-scroll-hint">左右滑动对比设置与锁屏效果 →</div>
+              <div class="phone-unit stack-unit unit-preview" data-parallax="12">
+                <div class="device-frame md-size">
+                  <div class="screen-slot" data-slot="disguise-lockscreen">
+                    <div class="dynamic-island"></div>
+                    <img class="shot-img" alt="锁屏实机伪装效果" />
+                    <div class="wake-flash" aria-hidden="true"></div>
+                  </div>
+                </div>
+                <div class="phone-unit-label">锁屏实际效果</div>
+              </div>
             </div>
+            <div class="mobile-scroll-hint">左右滑动对比 →</div>
           </div>
         </div>
       </div>
@@ -367,22 +428,22 @@
         <div class="minor-grid reveal">
           <div class="minor-item">
             <div class="minor-title">本地极速字幕与 PiP</div>
-            <div class="minor-desc">ZIP / RAR / 7z 本地索引，自动挂载字幕与悬浮歌词。</div>
+            <div class="minor-desc">ZIP / RAR / 7z 秒速索引，自动挂载悬浮歌词。</div>
           </div>
 
           <div class="minor-item">
-            <div class="minor-title">离线缓存</div>
-            <div class="minor-desc">按需纯音频缓存，支持缺块校验与离线播放。</div>
+            <div class="minor-title">按需离线缓存</div>
+            <div class="minor-desc">纯音频分轨缓存，支持缺块校验。</div>
           </div>
 
           <div class="minor-item">
             <div class="minor-title">A-B 循环与拾忆</div>
-            <div class="minor-desc">区间往复精听，高光片段与整轨随时收藏。</div>
+            <div class="minor-desc">区间往复精听，高光片段随时收藏。</div>
           </div>
 
           <div class="minor-item">
             <div class="minor-title">后台模糊与睡眠定时</div>
-            <div class="minor-desc">切换多任务时自动模糊隐私，支持定时淡出停止。</div>
+            <div class="minor-desc">切换多任务自动遮罩，支持定时渐出停止。</div>
           </div>
         </div>
       </div>
@@ -397,7 +458,7 @@
               <span class="app-icon-box"><img class="neiro-app-icon" src="assets/icon-light.png" alt="Neiro" /></span>
               <div>
                 <div style="font-size:17px;font-weight:680">获取 Neiro</div>
-                <div style="font-size:12.5px;color:var(--text-2)">iOS 17.0+ · com.neiro.app</div>
+                <div style="font-size:12.5px;color:var(--text-2)">iOS 17.0+ · 原生客户端</div>
               </div>
             </div>
 
@@ -477,16 +538,16 @@ xcodegen generate &amp;&amp; open Neiro.xcodeproj
         <h2 class="mincho" style="font-size:23px">数据 · 隐私 · 许可</h2>
         <div class="notice-cols">
           <div>
-            <strong>本机边界与凭据</strong>
-            头像、断点与偏好仅存本机，凭据由 Keychain 保管；收藏、评分与歌单写入个人账户。
+            <strong>本机与凭据</strong>
+            偏好与断点存本地，凭据入 Keychain。
           </div>
           <div>
-            <strong>非官方与零托管</strong>
-            独立非官方客户端，不托管任何音频、封面与字幕，内容均来自外部接口。
+            <strong>零托管接口</strong>
+            非官方客户端，直连读取公开数据。
           </div>
           <div>
-            <strong>开源协议与保留声明</strong>
-            源码以 GNU GPL v3 发布（第三方见 NOTICE）；Neiro 名称、图标与视觉资产保留版权。
+            <strong>GNU GPL v3</strong>
+            源码按 GPL v3 开源，品牌视觉保留版权。
           </div>
         </div>
       </div>
@@ -517,7 +578,7 @@ xcodegen generate &amp;&amp; open Neiro.xcodeproj
     <div class="lightbox-cap" id="lightboxCap"></div>
   </div>
 
-  <script src="assets/js/site-data.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/site-data.js?v=hd4"></script>
+  <script src="assets/js/app.js?v=hd4"></script>
 </body>
 </html>

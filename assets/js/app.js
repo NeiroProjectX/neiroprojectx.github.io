@@ -146,19 +146,48 @@
     });
   }
 
-  document.getElementById("themeToggle")?.addEventListener("click", () => {
+  function applyThemeWithRipple(next, originEvent) {
+    const commitTheme = () => {
+      html.setAttribute("data-theme", next);
+      syncAppearance();
+      document.querySelectorAll(".screen-slot").forEach((slot) => {
+        slot.classList.remove("is-theme-switching");
+        void slot.offsetWidth;
+        slot.classList.add("is-theme-switching");
+      });
+    };
+
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      commitTheme();
+      return;
+    }
+
+    const toggleEl = document.getElementById("themeToggle");
+    const rect = toggleEl ? toggleEl.getBoundingClientRect() : null;
+    const x = originEvent && originEvent.clientX ? originEvent.clientX : (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+    const y = originEvent && originEvent.clientY ? originEvent.clientY : (rect ? rect.top + rect.height / 2 : 40);
+    const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    const transition = document.startViewTransition(commitTheme);
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + endRadius + "px at " + x + "px " + y + "px)"] },
+        { duration: 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(() => {});
+  }
+
+  document.getElementById("themeToggle")?.addEventListener("click", (e) => {
     const next = currentTheme() === "light" ? "dark" : "light";
-    html.setAttribute("data-theme", next);
-    try { sessionStorage.setItem("neiro-theme", next); } catch (e) {}
-    syncAppearance();
+    try { sessionStorage.setItem("neiro-theme", next); } catch (err) {}
+    applyThemeWithRipple(next, e);
   });
 
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onSchemeChange = (e) => {
       try { sessionStorage.removeItem("neiro-theme"); } catch (err) {}
-      html.setAttribute("data-theme", e.matches ? "dark" : "light");
-      syncAppearance();
+      applyThemeWithRipple(e.matches ? "dark" : "light");
     };
     if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
     else if (mq.addListener) mq.addListener(onSchemeChange);
@@ -200,16 +229,19 @@
     keynotePhones.forEach((el, i) => {
       const d = ((i - idx + n + 2) % n) - 2;
       const abs = Math.abs(d);
-      const x = d * 214 - (d === 0 ? 0 : Math.sign(d) * (abs === 2 ? 26 : 0));
-      const y = abs * abs * 16 - 10;
-      const z = d === 0 ? 90 : abs === 1 ? 10 : -85;
-      const rotY = -d * 9.5;
-      const sc = d === 0 ? 1.02 : abs === 1 ? 0.87 : 0.75;
       el.style.zIndex = String(30 - abs * 10);
-      el.style.opacity = d === 0 ? "1" : abs === 1 ? "0.96" : "0.86";
-      el.style.transform =
-        "translate3d(calc(-50% + " + x + "px), calc(-50% + " + y + "px), " + z + "px) " +
-        "rotateY(" + rotY + "deg) scale(" + sc + ")";
+      el.style.opacity = d === 0 ? "1" : abs === 1 ? "0.94" : "0.84";
+      if (d === 0) {
+        el.style.transform = "translate3d(0px, 0px, 0px)";
+      } else {
+        const x = d * 218 - Math.sign(d) * (abs === 2 ? 22 : 0);
+        const y = abs * abs * 18;
+        const rotY = -d * 9.5;
+        const sc = abs === 1 ? 0.85 : 0.72;
+        el.style.transform =
+          "perspective(1350px) translate3d(" + x + "px, " + y + "px, 0px) " +
+          "rotateY(" + rotY + "deg) scale(" + sc + ")";
+      }
     });
   }
 
@@ -273,6 +305,49 @@
   document.querySelectorAll(".screen-slot").forEach((slotEl) => {
     if (slotEl.closest(".keynote-phone")) return;
     slotEl.addEventListener("click", () => {
+      if (window.innerWidth > 980) {
+        const arcUnit = slotEl.closest(".arc-unit");
+        if (arcUnit && !arcUnit.classList.contains("is-arc-center")) {
+          selectArcInsight(Number(arcUnit.dataset.arcIdx), true);
+          return;
+        }
+        const quadUnit = slotEl.closest(".cascade-quad .phone-unit");
+        if (quadUnit && !quadUnit.classList.contains("is-quad-active")) {
+          selectSettingsQuad(Number(quadUnit.dataset.quadIdx), true);
+          return;
+        }
+        const c3dUnit = slotEl.closest(".c3d-phone");
+        if (c3dUnit && !c3dUnit.classList.contains("is-c3d-center")) {
+          layoutCustomize3D(Number(c3dUnit.dataset.custIdx), true);
+          return;
+        }
+        const lpStack = slotEl.closest("#longpressPair");
+        if (lpStack) {
+          const isLit = lpStack.classList.contains("longpress-active");
+          if ((!isLit && slotEl.closest(".unit-preview")) || (isLit && slotEl.closest(".unit-source"))) {
+            toggleLongpress();
+            return;
+          }
+        }
+        const detailStack = slotEl.closest("#detailPair");
+        if (detailStack) {
+          const unit = slotEl.closest("[data-detail-idx]");
+          const idx = unit ? Number(unit.dataset.detailIdx) : 0;
+          const activeIdx = detailStack.classList.contains("focus-1") ? 1 : 0;
+          if (idx !== activeIdx) {
+            selectDetailFocus(idx);
+            return;
+          }
+        }
+        const dgStack = slotEl.closest("#disguisePair");
+        if (dgStack) {
+          const isLit = dgStack.classList.contains("disguise-lit");
+          if ((!isLit && slotEl.closest(".unit-preview")) || (isLit && slotEl.closest(".unit-source"))) {
+            toggleDisguise();
+            return;
+          }
+        }
+      }
       const img = slotEl.querySelector("img.shot-img");
       if (img && img.src && lightbox) {
         lightboxImg.src = img.src;
@@ -287,26 +362,149 @@
     if (window.innerWidth === lastViewportWidth) return;
     lastViewportWidth = window.innerWidth;
     layoutKeynote(activeKeynote, false, false);
+    layoutCustomize3D(activeCustomize, false);
   });
 
-  /* 6. 长按与锁屏伪装动态演示 */
-  function bindPairDemo(btnId, pairId, activeClass) {
-    const btn = document.getElementById(btnId);
-    const pair = document.getElementById(pairId);
-    let timer = null;
-    btn?.addEventListener("click", () => {
-      if (!pair) return;
-      pair.classList.toggle(activeClass);
-      clearTimeout(timer);
-      if (pair.classList.contains(activeClass)) {
-        timer = setTimeout(() => pair.classList.remove(activeClass), 2600);
+  /* 6. 各展区 3D 联动交互逻辑 */
+  function centerInContainer(container, targetSelector) {
+    if (!container || window.innerWidth > 980) return;
+    const target = container.querySelector(targetSelector);
+    if (!target) return;
+    const left = Math.max(0, target.offsetLeft - (container.clientWidth - target.offsetWidth) / 2);
+    container.scrollTo({ left, behavior: "smooth" });
+  }
+
+  // 层级一 · 重叠长按切换
+  const longpressBtn = document.getElementById("longpressSimBtn");
+  const longpressPair = document.getElementById("longpressPair");
+  function toggleLongpress(forceState) {
+    if (!longpressBtn || !longpressPair) return;
+    const next = typeof forceState === "boolean" ? forceState : !longpressPair.classList.contains("longpress-active");
+    longpressPair.classList.toggle("longpress-active", next);
+    longpressBtn.classList.toggle("is-active", next);
+    longpressBtn.setAttribute("aria-pressed", String(next));
+    const lbl = longpressBtn.querySelector(".trigger-label");
+    if (lbl) lbl.textContent = next ? "长按预览已聚焦 · 还原" : "模拟长按唤起预览";
+    if (next) centerInContainer(longpressPair, ".unit-preview");
+  }
+  longpressBtn?.addEventListener("click", () => toggleLongpress());
+
+  // 层级二 · 详情极简无框序号行 + 重叠双屏互换
+  const detailPair = document.getElementById("detailPair");
+  const detailRows = [...document.querySelectorAll("#detailMatrix .spec-row")];
+  function selectDetailFocus(idx) {
+    if (detailPair) {
+      detailPair.classList.toggle("focus-0", idx === 0);
+      detailPair.classList.toggle("focus-1", idx === 1);
+    }
+    detailRows.forEach((c) => c.classList.toggle("active", Number(c.dataset.detailTarget) === idx));
+    centerInContainer(detailPair, '[data-detail-idx="' + idx + '"]');
+  }
+  detailRows.forEach((c) => {
+    c.addEventListener("click", () => selectDetailFocus(Number(c.dataset.detailTarget)));
+  });
+
+  // 层级三 · 3D 弧形扇面三屏切换
+  const insightsStage = document.getElementById("insightsStage");
+  const arcUnits = [...document.querySelectorAll("#insightsStage .arc-unit")];
+  const arcBtns = [...document.querySelectorAll("#insightsNav .stage-switch-btn")];
+  function selectArcInsight(centerIdx, scrollMobile = false) {
+    const n = arcUnits.length;
+    if (!n) return;
+    arcUnits.forEach((u, i) => {
+      const rel = (i - centerIdx + n) % n;
+      u.classList.toggle("is-arc-center", rel === 0);
+      u.classList.toggle("is-arc-left", rel === n - 1);
+      u.classList.toggle("is-arc-right", rel === 1);
+      u.style.order = window.innerWidth > 980 ? String(rel === n - 1 ? 1 : rel === 0 ? 2 : 3) : "";
+    });
+    arcBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.arcTarget) === centerIdx));
+    if (scrollMobile) centerInContainer(insightsStage, '[data-arc-idx="' + centerIdx + '"]');
+  }
+  arcBtns.forEach((b) => {
+    b.addEventListener("click", () => selectArcInsight(Number(b.dataset.arcTarget), true));
+  });
+  selectArcInsight(1, false);
+
+  // 层级四 · 4 屏斜向纵深瀑布焦点切换
+  const settingsStage = document.getElementById("settingsStage");
+  const quadUnits = [...document.querySelectorAll("#settingsStage .phone-unit")];
+  const quadBtns = [...document.querySelectorAll("#settingsNav .stage-switch-btn")];
+  function selectSettingsQuad(idx, scrollMobile = false) {
+    quadUnits.forEach((u) => u.classList.toggle("is-quad-active", Number(u.dataset.quadIdx) === idx));
+    quadBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.quadTarget) === idx));
+    if (scrollMobile) centerInContainer(settingsStage, '[data-quad-idx="' + idx + '"]');
+  }
+  quadBtns.forEach((b) => {
+    b.addEventListener("click", () => selectSettingsQuad(Number(b.dataset.quadTarget), true));
+  });
+
+  // 层级五 · 个性定制切换条 + 3D 物理旋转轨道
+  const customizeStage = document.getElementById("customizeStage");
+  const custBtns = [...document.querySelectorAll("#customizeSwitchboard .stage-switch-btn")];
+  const custPhones = [...document.querySelectorAll("#customizeStage .c3d-phone")];
+  const custCapEl = document.getElementById("customizeCaption");
+  const CUST_CAPTIONS = [
+    "三语界面切换、音频拾忆与播放控制",
+    "12 套传统色主调与自定义悬浮歌词配色",
+    "默认频道、排序规则与标签密度微调"
+  ];
+  let activeCustomize = 1;
+  function layoutCustomize3D(idx, scrollMobile = false) {
+    activeCustomize = idx;
+    custBtns.forEach((c) => c.classList.toggle("active", Number(c.dataset.custTarget) === idx));
+    if (custCapEl && CUST_CAPTIONS[idx]) custCapEl.textContent = CUST_CAPTIONS[idx];
+    custPhones.forEach((p, i) => {
+      const isCenter = i === idx;
+      p.classList.toggle("is-c3d-center", isCenter);
+      if (window.innerWidth <= 980) {
+        p.style.transform = "";
+        p.style.opacity = "";
+        p.style.zIndex = "";
+        return;
+      }
+      const d = ((i - idx + 3 + 1) % 3) - 1; // -1, 0, +1
+      p.style.zIndex = d === 0 ? "20" : "10";
+      p.style.opacity = d === 0 ? "1" : "0.78";
+      if (d === 0) {
+        p.style.transform = "translate3d(0px, 0px, 0px)";
+      } else {
+        const x = d * 276;
+        const rotY = -d * 10;
+        p.style.transform =
+          "perspective(1350px) translate3d(" + x + "px, 28px, 0px) " +
+          "rotateY(" + rotY + "deg) scale(0.84)";
       }
     });
+    if (scrollMobile) centerInContainer(customizeStage, '[data-cust-idx="' + idx + '"]');
   }
-  bindPairDemo("longpressSimBtn", "longpressPair", "longpress-active");
-  bindPairDemo("disguiseSimBtn", "disguisePair", "longpress-active");
+  custBtns.forEach((c) => {
+    c.addEventListener("click", () => layoutCustomize3D(Number(c.dataset.custTarget), true));
+  });
+  layoutCustomize3D(1, false);
 
-  /* 7. 滚动渐显与 60fps 阻尼视差 */
+  // 层级六 · 锁屏伪装叠加切换
+  const disguiseBtn = document.getElementById("disguiseSimBtn");
+  const disguisePair = document.getElementById("disguisePair");
+  const disguiseSection = document.getElementById("disguise-layer");
+  const disguiseStateText = document.getElementById("disguiseStateText");
+  function toggleDisguise(forceState) {
+    if (!disguiseBtn || !disguisePair) return;
+    const next = typeof forceState === "boolean" ? forceState : !disguisePair.classList.contains("disguise-lit");
+    disguisePair.classList.toggle("disguise-lit", next);
+    disguiseSection?.classList.toggle("is-lit", next);
+    disguiseBtn.classList.toggle("is-active", next);
+    disguiseBtn.setAttribute("aria-pressed", String(next));
+    const lbl = disguiseBtn.querySelector(".trigger-label");
+    if (lbl) lbl.textContent = next ? "锁屏伪装已点亮 · 还原" : "点亮实机伪装锁屏";
+    if (disguiseStateText) {
+      disguiseStateText.textContent = next ? "已点亮伪装锁屏" : "配置设置";
+    }
+    if (next) centerInContainer(disguisePair, ".unit-preview");
+  }
+  disguiseBtn?.addEventListener("click", () => toggleDisguise());
+
+  /* 7. 滚动渐显、顶栏阅读进度线与 60fps 阻尼空间联动（不覆盖 3D transform） */
   const revealObs = new IntersectionObserver(
     (entries) => {
       entries.forEach((en) => {
@@ -320,28 +518,44 @@
   );
   document.querySelectorAll(".reveal").forEach((el) => revealObs.observe(el));
 
+  const navBarEl = document.querySelector(".nav-bar");
+  const navProgressEl = document.getElementById("navProgress");
   const pItems = [...document.querySelectorAll("[data-parallax]")].map((el) => ({
     el,
     speed: Number(el.dataset.parallax || 0),
     cur: 0
   }));
-  function tickParallax() {
+
+  function tickScrollChoreography() {
+    const sy = window.scrollY || window.pageYOffset || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (navProgressEl) {
+      navProgressEl.style.transform = "scaleX(" + Math.min(1, Math.max(0, sy / maxScroll)).toFixed(4) + ")";
+    }
+    if (navBarEl) {
+      navBarEl.classList.toggle("is-scrolled", sy > 24);
+    }
+
     if (window.innerWidth > 980) {
       const vh = window.innerHeight;
       pItems.forEach((item) => {
         const r = item.el.getBoundingClientRect();
-        const target = (((r.top + r.height / 2) - vh / 2) / vh) * item.speed;
-        item.cur += (target - item.cur) * 0.14;
-        item.el.style.transform = "translate3d(0, " + item.cur.toFixed(2) + "px, 0)";
+        const norm = Math.max(-1.2, Math.min(1.2, ((r.top + r.height / 2) - vh / 2) / vh));
+        const target = norm * item.speed;
+        item.cur += (target - item.cur) * 0.12;
+        item.el.style.setProperty("--scroll-y", Math.round(item.cur) + "px");
       });
     } else {
       pItems.forEach((item) => {
-        item.el.style.transform = "";
+        if (item.cur !== 0) {
+          item.cur = 0;
+          item.el.style.setProperty("--scroll-y", "0px");
+        }
       });
     }
-    requestAnimationFrame(tickParallax);
+    requestAnimationFrame(tickScrollChoreography);
   }
-  requestAnimationFrame(tickParallax);
+  requestAnimationFrame(tickScrollChoreography);
 
   /* 8. 下载区与 iOS/Android 平台切换分流 */
   function activateDownloadTab(key) {
